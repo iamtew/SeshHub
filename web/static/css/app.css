@@ -692,7 +692,8 @@ button.slideshow-next:active:not(:disabled) {
     overflow-x: auto; overflow-y: hidden;
 }
 .slideshow-thumb {
-    flex: 0 0 auto; width: 3.5rem; height: 2.25rem; min-width: 0; padding: 0;
+    flex: 0 0 auto; width: auto; min-width: 0; padding: 0;
+    height: clamp(3.25rem, calc(70dvh / 8), 4.25rem); aspect-ratio: 3 / 2;
     overflow: hidden; border-radius: var(--ctrl-r);
     background: transparent; min-height: 0; box-shadow: none;
     text-transform: none; letter-spacing: 0;
