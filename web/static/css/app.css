@@ -13,7 +13,7 @@
     --bg: var(--chartreuse);
     --panel: rgb(0 0 0 / 0.82);
     --fg: #ffffff;
-    --muted: var(--gray);
+    --muted: #b5b5b5;
     --accent: var(--chartreuse);
     --line: var(--violet);
     --fire: linear-gradient(to bottom, var(--red), var(--chartreuse));
@@ -1188,7 +1188,9 @@ input, select, textarea { accent-color: var(--green); }
     button, .btn { letter-spacing: 0.04em; }
 }
 @media (hover: hover) {
-    a:hover { text-shadow: 0 0 6px var(--red), 0 0 12px var(--chartreuse); color: var(--fg); }
+    a:hover:not([aria-current]) { text-shadow: 0 0 6px var(--red), 0 0 12px var(--chartreuse); color: var(--fg); }
+    .nav nav a:hover:not([aria-current]) { color: var(--chartreuse); text-shadow: none; }
+    .prose a:hover { color: var(--cyan); text-shadow: none; }
     .signin .btn:hover:not(:active),
     button:hover:not(:active):not(.hero-play), .btn:hover:not(:active) {
         box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18), inset 0 -2px 0 rgb(0 0 0 / 0.4), 0 0 12px var(--violet);
