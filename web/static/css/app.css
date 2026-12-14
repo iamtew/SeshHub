@@ -657,8 +657,8 @@ img.emoji { height: 1.2em; width: 1.2em; margin: 0 0.05em; vertical-align: -0.15
     border-radius: 0; background: transparent; color: #fff;
     box-shadow: none; text-transform: none; letter-spacing: 0;
     font-size: 1.8rem; line-height: 1;
-    mix-blend-mode: difference;
 }
+.slideshow-prev i, .slideshow-next i { color: #fff; mix-blend-mode: difference; }
 .slideshow-prev { left: 0.15rem; }
 .slideshow-next { right: 0.15rem; }
 button.slideshow-prev:active:not(:disabled),
