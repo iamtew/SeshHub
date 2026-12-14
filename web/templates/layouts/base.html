@@ -21,6 +21,23 @@
     <link href="https://fonts.cdnfonts.com/css/turbo-jungle" rel="stylesheet">
     <link rel="stylesheet" href="/static/css/all.min.css">
     <link rel="stylesheet" href="/static/css/app.css">
+    <script>
+    (function () {
+        var key = "seshScroll";
+        document.addEventListener("click", function (ev) {
+            var t = ev.target;
+            if (!t || !t.closest) return;
+            var a = t.closest(".nav nav a");
+            if (!a || a.origin !== location.origin) return;
+            if (ev.button || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || a.target === "_blank") return;
+            if (a.pathname === location.pathname && a.hash) return;
+            try { sessionStorage.setItem(key, String(window.scrollY)); } catch (e) {}
+        });
+        try {
+            if (+sessionStorage.getItem(key) > 0) history.scrollRestoration = "manual";
+        } catch (e) {}
+    })();
+    </script>
     <script src="/static/js/dates.js" defer></script>
     <script src="/static/js/smokepuff.js" defer></script>
     {{if or .Hero .Fold}}<script src="/static/js/hero.js" defer></script>{{end}}
@@ -72,6 +89,17 @@
     {{if not .AuthPage}}{{template "footer.html" .}}{{end}}
     {{template "consent.html" .}}
     {{if .ForumJS}}<script src="/static/js/twemoji.min.js" defer></script><script src="/static/js/forum.js" defer></script>{{end}}
+    <script>
+    try {
+        var n = +sessionStorage.getItem("seshScroll");
+        if (n > 0) {
+            sessionStorage.removeItem("seshScroll");
+            scrollTo(0, n);
+            requestAnimationFrame(function () { scrollTo(0, n); });
+            history.scrollRestoration = "auto";
+        }
+    } catch (e) {}
+    </script>
 </body>
 </html>
 {{end}}
