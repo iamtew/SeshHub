@@ -34,7 +34,9 @@
             try { sessionStorage.setItem(key, String(window.scrollY)); } catch (e) {}
         });
         try {
-            if (+sessionStorage.getItem(key) > 0) history.scrollRestoration = "manual";
+            // Reload and back keep the browser's scroll. Only a fresh nav click replays ours.
+            var nav = performance.getEntriesByType("navigation")[0];
+            if (nav && nav.type === "navigate" && +sessionStorage.getItem(key) > 0) history.scrollRestoration = "manual";
         } catch (e) {}
     })();
     </script>
@@ -90,15 +92,20 @@
     {{template "consent.html" .}}
     {{if .ForumJS}}<script src="/static/js/twemoji.min.js" defer></script><script src="/static/js/forum.js" defer></script>{{end}}
     <script>
-    try {
-        var n = +sessionStorage.getItem("seshScroll");
-        if (n > 0) {
-            sessionStorage.removeItem("seshScroll");
-            scrollTo(0, n);
-            requestAnimationFrame(function () { scrollTo(0, n); });
-            history.scrollRestoration = "auto";
-        }
-    } catch (e) {}
+    (function () {
+        try {
+            var n = +sessionStorage.getItem("seshScroll");
+            if (n > 0) {
+                sessionStorage.removeItem("seshScroll");
+                var nav = performance.getEntriesByType("navigation")[0];
+                if (nav && nav.type === "navigate") {
+                    scrollTo(0, n);
+                    requestAnimationFrame(function () { scrollTo(0, n); });
+                    history.scrollRestoration = "auto";
+                }
+            }
+        } catch (e) {}
+    })();
     </script>
 </body>
 </html>
