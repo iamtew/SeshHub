@@ -145,7 +145,9 @@ func New(cfg config.Config, db *sql.DB, b *bot.Bot) *Server {
 }
 
 func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
-	s.mux.ServeHTTP(w, s.injectUser(r))
+	gw := &gzipRW{ResponseWriter: w, r: r}
+	defer gw.Close()
+	s.mux.ServeHTTP(gw, s.injectUser(r))
 }
 
 func (s *Server) healthz(w http.ResponseWriter, _ *http.Request) {
