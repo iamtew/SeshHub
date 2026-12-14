@@ -703,6 +703,7 @@ button.slideshow-next:active:not(:disabled) {
     border-radius: var(--ctrl-r); display: block;
 }
 .slideshow-thumb.is-on img { outline: 2px solid var(--chartreuse); outline-offset: -2px; }
+.slideshow-thumb:focus-visible { outline: 2px solid var(--chartreuse); outline-offset: -2px; }
 .gallery-edit-list { list-style: none; padding: 0; margin: 1.1rem 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr)); gap: 0.75rem; }
 .gallery-edit-list li { display: flex; flex-direction: column; gap: 0.4rem; cursor: grab; }
 .gallery-edit-list li.drag { opacity: 0.55; cursor: grabbing; }
