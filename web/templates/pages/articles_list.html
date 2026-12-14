@@ -7,7 +7,7 @@
 <article class="prose">
     {{if .ImageURL}}<img src="{{.ImageURL}}" alt="" class="banner">{{end}}
     <h2><a href="/news/{{.Slug}}">{{.Title}}</a></h2>
-    <p class="who">{{.AuthorName}}{{if .PublishedAt}} · {{.PublishedAt}}{{end}}</p>
+    <p class="who">{{.AuthorName}}{{if .PublishedAt}} · {{if ge (len .PublishedAt) 10}}{{slice .PublishedAt 0 10}}{{else}}{{.PublishedAt}}{{end}}{{end}}</p>
     {{.HTML}}
 </article>
 {{end}}
