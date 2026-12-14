@@ -25,8 +25,6 @@
     var strip = root.querySelector('.slideshow-strip');
     var prev = root.querySelector('.slideshow-prev');
     var next = root.querySelector('.slideshow-next');
-    var tprev = root.querySelector('.slideshow-tprev');
-    var tnext = root.querySelector('.slideshow-tnext');
     var dlg = root.querySelector('.slideshow-full');
     var full = root.querySelector('.slideshow-full-img');
     var fprev = root.querySelector('.slideshow-full-prev');
@@ -34,7 +32,6 @@
     var fclose = root.querySelector('.slideshow-full-close');
     var credits = root.querySelectorAll('.photo-credit');
     var i = 0;
-    var win = 0;
     var timer;
 
     function credit(ph) {
@@ -48,27 +45,14 @@
       }
     }
 
-    function showThumbs() {
-      if (!strip || !tprev || !tnext) return;
-      var n = photos.length;
-      if (n <= 3) {
-        win = 0;
-        tprev.hidden = true;
-        tnext.hidden = true;
-      } else {
-        tprev.hidden = false;
-        tnext.hidden = false;
-        if (win > n - 3) win = n - 3;
-        if (win < 0) win = 0;
-      }
+    function buildThumbs() {
+      if (!strip) return;
       strip.innerHTML = '';
-      var end = Math.min(win + 3, n);
-      for (var t = win; t < end; t++) {
+      for (var t = 0; t < photos.length; t++) {
         var b = document.createElement('button');
         b.type = 'button';
-        b.className = 'slideshow-thumb' + (t === i ? ' is-on' : '');
+        b.className = 'slideshow-thumb';
         b.setAttribute('aria-label', 'Photo ' + (t + 1));
-        if (t === i) b.setAttribute('aria-current', 'true');
         var th = document.createElement('img');
         th.src = photos[t].url;
         th.alt = '';
@@ -77,6 +61,24 @@
           return function () { go(idx); };
         })(t));
         strip.appendChild(b);
+      }
+    }
+
+    function markThumb() {
+      if (!strip) return;
+      var buttons = strip.children;
+      for (var t = 0; t < buttons.length; t++) {
+        var on = t === i;
+        buttons[t].classList.toggle('is-on', on);
+        if (on) {
+          buttons[t].setAttribute('aria-current', 'true');
+          var er = buttons[t].getBoundingClientRect();
+          var sr = strip.getBoundingClientRect();
+          if (er.left < sr.left) strip.scrollLeft -= sr.left - er.left;
+          else if (er.right > sr.right) strip.scrollLeft += er.right - sr.right;
+        } else {
+          buttons[t].removeAttribute('aria-current');
+        }
       }
     }
 
@@ -92,8 +94,7 @@
         full.alt = photos[i].name || '';
       }
       credit(photos[i]);
-      if (i < win || i >= win + 3) win = Math.floor(i / 3) * 3;
-      showThumbs();
+      markThumb();
     }
 
     function tick() {
@@ -150,17 +151,7 @@
         go(i + (dx < 0 ? 1 : -1));
       });
     }
-    if (tprev) tprev.addEventListener('click', function () {
-      win -= 3;
-      if (win < 0) win = Math.max(0, photos.length - 3);
-      showThumbs();
-    });
-    if (tnext) tnext.addEventListener('click', function () {
-      win += 3;
-      if (win >= photos.length) win = 0;
-      showThumbs();
-    });
-
+    buildThumbs();
     paint();
     arm();
 
