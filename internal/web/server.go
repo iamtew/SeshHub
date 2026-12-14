@@ -7,8 +7,10 @@ import (
 	"html/template"
 	"log/slog"
 	"net/http"
+	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 
 	"seshhub/internal/auth"
 	"seshhub/internal/bot"
@@ -25,6 +27,14 @@ type Server struct {
 	webDir string
 	bot    *bot.Bot
 	mux    *http.ServeMux
+
+	tmplMu sync.Mutex
+	tmpl   map[string]cachedPage
+}
+
+type cachedPage struct {
+	stamp string
+	t     *template.Template
 }
 
 func New(cfg config.Config, db *sql.DB, b *bot.Bot) *Server {
@@ -206,7 +216,7 @@ func (s *Server) render(w http.ResponseWriter, r *http.Request, page string, dat
 		filepath.Join(s.webDir, "templates", "partials", "twitch_live.html"),
 		filepath.Join(s.webDir, "templates", "pages", page),
 	}
-	t, err := template.ParseFiles(files...)
+	t, err := s.parsed(page, files)
 	if err != nil {
 		slog.Error("parse templates", "err", err, "page", page)
 		http.Error(w, "template error", http.StatusInternalServerError)
@@ -216,6 +226,49 @@ func (s *Server) render(w http.ResponseWriter, r *http.Request, page string, dat
 	if err := t.ExecuteTemplate(w, "base.html", data); err != nil {
 		slog.Error("execute template", "err", err, "page", page)
 	}
+}
+
+// fileStamp names every file. The newest modtime alone would miss a revert of an older one.
+func fileStamp(files []string) (string, error) {
+	var b strings.Builder
+	for _, f := range files {
+		info, err := os.Stat(f)
+		if err != nil {
+			return "", err
+		}
+		fmt.Fprintf(&b, "%s %d %d\n", f, info.ModTime().UnixNano(), info.Size())
+	}
+	return b.String(), nil
+}
+
+// parsed reuses a parse until any file's modtime or size changes.
+func (s *Server) parsed(page string, files []string) (*template.Template, error) {
+	stamp, err := fileStamp(files)
+	if err != nil {
+		return nil, err
+	}
+	s.tmplMu.Lock()
+	if c, ok := s.tmpl[page]; ok && c.stamp == stamp {
+		s.tmplMu.Unlock()
+		return c.t, nil
+	}
+	s.tmplMu.Unlock()
+
+	t, err := template.ParseFiles(files...)
+	if err != nil {
+		return nil, err
+	}
+
+	s.tmplMu.Lock()
+	if s.tmpl == nil {
+		s.tmpl = map[string]cachedPage{}
+	}
+	// A save during parse moves the stamp. Don't cache that parse under the old one.
+	if now, err := fileStamp(files); err == nil && now == stamp {
+		s.tmpl[page] = cachedPage{stamp: stamp, t: t}
+	}
+	s.tmplMu.Unlock()
+	return t, nil
 }
 
 func (s *Server) fillTwitchTitles(ctx context.Context, data map[string]any) {
